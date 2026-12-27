@@ -1,10 +1,11 @@
 {
- "web": 4,
+ "web": 5,
  "store": "1.0.0",
  "store_last_update": "first release",
  "notes": "web = sw.js cache version; store = last Microsoft Store package version",
  "pending_store_notes": [
   "New shop trails: Lightning ⚡ and Snowflakes ❄️!",
-  "3 new cube skins: Ice Cube, Pumpkin and Ninja!"
+  "3 new cube skins: Ice Cube, Pumpkin and Ninja!",
+  "Snappier jumps: less floating, faster reactions!"
  ]
 }
