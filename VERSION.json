@@ -1,9 +1,10 @@
 {
- "web": 6,
+ "web": 7,
  "store": "1.1.0",
  "store_last_update": "2026-12-30 (submitted for certification)",
  "notes": "web = sw.js cache version; store = last Microsoft Store package version",
  "pending_store_notes": [
-  "Clearer look: less glare, sharper spikes and cube, smaller pop-ups, tidier phone screen"
+  "Clearer look: less glare, sharper spikes and cube, smaller pop-ups, tidier phone screen",
+  "Milestone pop-ups at 25, 50 and 75%, plus 3 new achievements"
  ]
 }

@@ -801,10 +801,25 @@ function respawn(){
   lvl.objs.forEach(o => { if (!cp || o.x > cp.x - T) o.used = false; });
   held = false; buffer = 0; trail = []; rings = []; squash = 0; player.coy = 0;
   ghostRec = []; ghostT = 0; ghostAcc = 0; ghostPlay = ghostActive() && ghosts[lvl.name] && ghosts[lvl.name].v === 2 ? ghosts[lvl.name] : null;
-  flagReset();
+  flagReset(); mileReset();
   musicStart_(lvl.bpm, lvl.root);
 }
 var cpMsg = { t:0, text:'', c:'#4dff9a' };
+// ---------- milestone pop-ups (25 / 50 / 75%) ----------
+var mile = { next:25, t:0, txt:'', c:'#fff' };
+const MILES = [[25, '25% · NICE START!', '#4dff9a'], [50, '🎉 HALFWAY THERE!', '#ffe600'], [75, '🔥 75% · ALMOST!', '#ff9a3c']];
+function mileReset(){ const p = progress(); mile = { next:(MILES.find(m => m[0] > p) || [999])[0], t:0, txt:'', c:'#fff' }; }
+function mileCheck(){
+  if (practice || !lvl) return;
+  if (progress() < mile.next) return;
+  const m = MILES.find(x => x[0] === mile.next); if (!m) return;
+  mile.t = 1.3; mile.txt = m[1]; mile.c = m[2]; mile.next = (MILES.find(x => x[0] > m[0]) || [999])[0];
+  if (m[0] >= 50) unlock('half'); if (m[0] >= 75) unlock('q75');
+  const fx = player.x + S / 2, fy = player.y + S / 2;
+  rings.push({ x:fx, y:fy, r:8, life:0.45, max:0.45, c:m[2], v:300 });
+  for (let i = 0; i < (lowFx ? 10 : 22); i++){ const a = Math.random() * Math.PI * 2, v = 100 + Math.random() * 220; particles.push({ x:fx, y:fy, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 120, life:0.8, max:0.8, c:i % 2 ? m[2] : '#ffffff', s:3 + Math.random() * 4, g:520, tri:i % 3 === 0, rot:Math.random() * 6.28, vr:(Math.random() - .5) * 14 }); }
+  if (actx){ const t = actx.currentTime, b = 72 + m[0] / 25 * 3; [0, 7].forEach((n, i) => tone(mtof(b + n), t + i * 0.07, 0.14, 'triangle', 0.1)); }
+}
 function cpToast(text, c){ cpMsg = { t:1.4, text, c }; }
 function placeCheckpoint(){
   if (!practice || state !== 'play') return;
@@ -932,7 +947,7 @@ function update(dt){
       else if (wasG && !player.grounded && player.vy < 0){ squash = -0.3; for (let k = 0; k < 6; k++) particles.push({ x:player.x + S / 2, y:player.y + S, vx:(Math.random() - .5) * 120, vy:20 + Math.random() * 40, life:0.3, max:0.3, c:lvl.accent, s:2 + Math.random() * 2, g:0 }); }
       trail.unshift({ x:player.x, y:player.y, rot:player.rot }); if (trail.length > (player.mode === 'wave' ? 46 : player.mode === 'ship' ? 22 : 9)) trail.pop();
       trailFx(player);
-      flagCheck();
+      flagCheck(); mileCheck();
       if (Math.random() < 0.35) streaks.push({ x:W + 10, y:Math.random() * GROUND, l:40 + Math.random() * 120, v:900 + Math.random() * 700, a:0.04 + Math.random() * 0.08 });
     }
     if (state === 'play'){
@@ -990,7 +1005,7 @@ function update(dt){
   squash *= Math.exp(-dt * 12);
   for (const r of rings){ r.r += r.v * dt; r.life -= dt; } rings = rings.filter(r => r.life > 0);
   for (const s2 of streaks) s2.x -= s2.v * dt; streaks = streaks.filter(s2 => s2.x + s2.l > 0);
-  flag.t = Math.max(0, flag.t - dt); introT = Math.max(0, introT - dt); cpMsg.t = Math.max(0, cpMsg.t - dt); newBestT = Math.max(0, newBestT - dt);
+  flag.t = Math.max(0, flag.t - dt); mile.t = Math.max(0, mile.t - dt); introT = Math.max(0, introT - dt); cpMsg.t = Math.max(0, cpMsg.t - dt); newBestT = Math.max(0, newBestT - dt);
   coinFx.forEach(f => f.t += dt); coinFx = coinFx.filter(f => f.t < 1.2);
   const drift = state === 'play' ? lvl.speed * 0.12 : 25;
   for (const e of embers){ e.x -= (e.vx + drift) * dt; e.y -= e.vy * dt; if (e.x < -10) e.x += W + 20; if (e.y < -10){ e.y = GROUND + 5; e.x = Math.random() * W; } }
@@ -2471,6 +2486,7 @@ function draw(now){
     if (newBestT > 0){
       pill(`NEW BEST ${newBestPc}%`, 80, 15, '#ffd700', Math.min(1, newBestT / 0.4));
     }
+    if (mile.t > 0) pill(mile.txt, 80, 15, mile.c, Math.min(1, mile.t / 0.35));
   }
   if (flash > 0){ ctx.fillStyle = `rgba(255,255,255,${flash * 0.25})`; ctx.fillRect(0, 0, W, VIEW_H); }
 }
@@ -2620,6 +2636,9 @@ const ACH = [
   { id:'comeback', icon:'💪', name:'Comeback Kid', desc:'Beat a level after 50+ attempts in a row', r:4 },
   { id:'storm', icon:'⛈️', name:'Storm Chaser', desc:'Beat Thunder Peak (watch out for lightning!)', r:3 },
   { id:'record', icon:'🚩', name:'Record Breaker', desc:'Zoom past your own BEST flag', r:2 },
+  { id:'half', icon:'🎉', name:'Halfway There', desc:'Reach 50% on any level', r:1 },
+  { id:'q75', icon:'🔥', name:'Almost There', desc:'Reach 75% on any level', r:2 },
+  { id:'three', icon:'🥉', name:'Triple Threat', desc:'Complete 3 different levels', r:3, prog:() => [Math.min(3, best.filter(b => b >= 100).length), 3] },
   { id:'clears25', icon:'🏆', name:'Unstoppable', desc:'Beat levels 25 times in total', r:4, prog:() => [stats.clears, 25] },
 ];
 (() => { const pr = { att100:[() => stats.attempts, 100], att1000:[() => stats.attempts, 1000], jumps1000:[() => stats.jumps, 1000], cp10:[() => stats.cps, 10], coins10:[() => totalCoins(), 10], time:[() => Math.floor(stats.time / 60), 30] };
@@ -2640,6 +2659,7 @@ function statJump(){ stats.jumps++; unlock('jump1'); if (stats.jumps >= 1000) un
 function checkClears(){
   const all = tag => LEVELS.every((l, i) => l.tag !== tag || best[i] >= 100);
   if (best.some(b => b >= 100)) unlock('clear1');
+  if (best.filter(b => b >= 100).length >= 3) unlock('three');
   checkInsane(); if (stats.clears >= 25) unlock('clears25');
   if (all('EASY')) unlock('easy'); if (all('NORMAL')) unlock('normal'); if (all('HARD')) unlock('hard'); if (all('INSANE')) unlock('insane');
 }
