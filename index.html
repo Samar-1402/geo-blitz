@@ -206,7 +206,7 @@
 <div id="win" class="ui hidden" style="background:rgba(8,5,25,.28);backdrop-filter:none;-webkit-backdrop-filter:none">
   <h2>LEVEL COMPLETE!</h2>
   <div class="stat" id="winStat"></div>
-  <div><button class="btn" id="againBtn">PLAY AGAIN</button><button class="btn pink" id="menuBtn">MENU</button></div>
+  <div><button class="btn" id="againBtn">PLAY AGAIN</button><button class="btn" id="shareBtn">SHARE</button><button class="btn pink" id="menuBtn">MENU</button></div>
 </div>
 
 <script>
@@ -3021,6 +3021,13 @@ $('muteBtn').onclick = e => { e.currentTarget.blur(); toggleSound(); };
 $('pauseBtn').onclick = e => { e.currentTarget.blur(); togglePause(); };
 $('resumeBtn').onclick = resume;
 $('quitBtn').onclick = () => edTesting ? toEditor() : toMenu();
+// Phone share sheet where there is one, otherwise copies the text
+function shareScore(text,btn){
+  const url='https://samar-1402.github.io/geo-blitz/',old=btn.dataset.t||(btn.dataset.t=btn.textContent),say=t=>{btn.textContent=t;clearTimeout(btn._t);btn._t=setTimeout(()=>{btn.textContent=old},1800)};
+  const copy=()=>{try{navigator.clipboard.writeText(text+' '+url).then(()=>say('Copied!'),()=>say('Could not share'))}catch(e){say('Could not share')}};
+  if(navigator.share)navigator.share({title:'Geo Blitz',text,url}).catch(e=>{if(e.name!=='AbortError')copy()});else copy();
+}
+$('shareBtn').onclick = () => shareScore(`I beat ${lvl.title || lvl.name} in Geo Blitz in ${attempts} attempt${attempts > 1 ? 's' : ''}${practice ? ' (practice)' : ''}! Can you?`, $('shareBtn'));
 $('againBtn').onclick = () => lvlIdx >= 0 ? startLevel(lvlIdx) : startLevel(-1, lvl);
 $('menuBtn').onclick = () => edTesting ? toEditor() : toMenu();
 $('playBtn').onclick = () => { audioInit(); toMenu(); };
