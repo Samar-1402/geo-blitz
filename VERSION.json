@@ -1,7 +1,9 @@
 {
- "web": 5,
+ "web": 6,
  "store": "1.1.0",
  "store_last_update": "2026-12-30 (submitted for certification)",
  "notes": "web = sw.js cache version; store = last Microsoft Store package version",
- "pending_store_notes": []
+ "pending_store_notes": [
+  "Clearer look: less glare, sharper spikes and cube, smaller pop-ups, tidier phone screen"
+ ]
 }
